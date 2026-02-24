@@ -1,0 +1,22 @@
+﻿@page
+@model IndexModel
+
+<div class="chat-container">
+
+    <div class="character-row">
+        <img src="/images/character.png" class="character-img"  />
+
+        @if (!string.IsNullOrEmpty(Model.CharacterReply))
+        {
+            <div class="speech-bubble">
+                @Model.CharacterReply
+            </div>
+        }
+    </div>
+
+    <form method="post" class="chat-form">
+        <input type="text" asp-for="UserMessage" placeholder="Say something..." />
+        <button type="submit">Send</button>
+    </form>
+
+</div>
