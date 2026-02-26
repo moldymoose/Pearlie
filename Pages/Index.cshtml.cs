@@ -8,6 +8,8 @@ public class IndexModel : PageModel
 
     public string CharacterReply { get; set; }
 
+
+
     public void OnPost()
     {
         if (string.IsNullOrWhiteSpace(UserMessage))
