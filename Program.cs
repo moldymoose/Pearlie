@@ -29,4 +29,10 @@ app.UseAuthorization();
 
 app.MapRazorPages();
 
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await PlanSeeder.SeedPlansAsync(db);
+}
+
 app.Run();

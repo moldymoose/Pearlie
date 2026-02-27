@@ -6,14 +6,8 @@ namespace Pearlie.Models
     public class PlanYear
     {
         public int Id { get; set; }
-
-        [Required]
-        public int PlanId { get; set; }
-
-        [ForeignKey("PlanId")]
-        public Plan Plan { get; set; }
-
-        [Required]
         public int Year { get; set; }
+        public string PlanId { get; set; } = "";
+        public Plan Plan { get; set; } = null!;
     }
 }

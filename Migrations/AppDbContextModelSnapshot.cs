@@ -17,53 +17,60 @@ namespace Pearlie.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "8.0.5");
 
-            modelBuilder.Entity("Pearlie.Models.Address", b =>
+            modelBuilder.Entity("NetworkTierPlan", b =>
+                {
+                    b.Property<int>("NetworkTiersId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("PlansPlanId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("NetworkTiersId", "PlansPlanId");
+
+                    b.HasIndex("PlansPlanId");
+
+                    b.ToTable("NetworkTierPlan");
+                });
+
+            modelBuilder.Entity("Pearlie.Models.Formulary", b =>
+                {
+                    b.Property<string>("PlanId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DrugTier")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("MailOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("PlanId");
+
+                    b.ToTable("Formularies");
+                });
+
+            modelBuilder.Entity("Pearlie.Models.NetworkTier", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("City")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Line1")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Line2")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Phone")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("ProviderId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("State")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Zip")
+                    b.Property<string>("NetworkTierName")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ProviderId");
-
-                    b.HasIndex("City", "State");
-
-                    b.ToTable("Addresses");
+                    b.ToTable("NetworkTiers");
                 });
 
             modelBuilder.Entity("Pearlie.Models.Plan", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
+                    b.Property<string>("PlanId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("LastUpdatedOn")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("MarketingName")
                         .IsRequired()
@@ -77,10 +84,6 @@ namespace Pearlie.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("PlanId")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
                     b.Property<string>("PlanIdType")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -89,29 +92,9 @@ namespace Pearlie.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.HasKey("Id");
+                    b.HasKey("PlanId");
 
                     b.ToTable("Plans");
-                });
-
-            modelBuilder.Entity("Pearlie.Models.PlanNetworkTier", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("NetworkTier")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("PlanId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("PlanId");
-
-                    b.ToTable("PlanNetworkTier");
                 });
 
             modelBuilder.Entity("Pearlie.Models.PlanYear", b =>
@@ -120,8 +103,9 @@ namespace Pearlie.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("PlanId")
-                        .HasColumnType("INTEGER");
+                    b.Property<string>("PlanId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("Year")
                         .HasColumnType("INTEGER");
@@ -133,97 +117,26 @@ namespace Pearlie.Migrations
                     b.ToTable("PlanYears");
                 });
 
-            modelBuilder.Entity("Pearlie.Models.Provider", b =>
+            modelBuilder.Entity("NetworkTierPlan", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Accepting")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("FirstName")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("LastName")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime>("LastUpdatedOn")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("MiddleName")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Npi")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Type")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Npi");
-
-                    b.ToTable("Providers");
-                });
-
-            modelBuilder.Entity("Pearlie.Models.Specialty", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("ProviderId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ProviderId");
-
-                    b.ToTable("Specialties");
-                });
-
-            modelBuilder.Entity("PlanProvider", b =>
-                {
-                    b.Property<int>("PlansId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("ProvidersId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("PlansId", "ProvidersId");
-
-                    b.HasIndex("ProvidersId");
-
-                    b.ToTable("PlanProvider");
-                });
-
-            modelBuilder.Entity("Pearlie.Models.Address", b =>
-                {
-                    b.HasOne("Pearlie.Models.Provider", "Provider")
-                        .WithMany("Addresses")
-                        .HasForeignKey("ProviderId")
+                    b.HasOne("Pearlie.Models.NetworkTier", null)
+                        .WithMany()
+                        .HasForeignKey("NetworkTiersId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Provider");
+                    b.HasOne("Pearlie.Models.Plan", null)
+                        .WithMany()
+                        .HasForeignKey("PlansPlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
-            modelBuilder.Entity("Pearlie.Models.PlanNetworkTier", b =>
+            modelBuilder.Entity("Pearlie.Models.Formulary", b =>
                 {
                     b.HasOne("Pearlie.Models.Plan", "Plan")
-                        .WithMany("NetworkTiers")
-                        .HasForeignKey("PlanId")
+                        .WithOne("Formulary")
+                        .HasForeignKey("Pearlie.Models.Formulary", "PlanId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -241,44 +154,12 @@ namespace Pearlie.Migrations
                     b.Navigation("Plan");
                 });
 
-            modelBuilder.Entity("Pearlie.Models.Specialty", b =>
-                {
-                    b.HasOne("Pearlie.Models.Provider", "Provider")
-                        .WithMany("Specialties")
-                        .HasForeignKey("ProviderId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Provider");
-                });
-
-            modelBuilder.Entity("PlanProvider", b =>
-                {
-                    b.HasOne("Pearlie.Models.Plan", null)
-                        .WithMany()
-                        .HasForeignKey("PlansId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Pearlie.Models.Provider", null)
-                        .WithMany()
-                        .HasForeignKey("ProvidersId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("Pearlie.Models.Plan", b =>
                 {
-                    b.Navigation("NetworkTiers");
+                    b.Navigation("Formulary")
+                        .IsRequired();
 
                     b.Navigation("Years");
-                });
-
-            modelBuilder.Entity("Pearlie.Models.Provider", b =>
-                {
-                    b.Navigation("Addresses");
-
-                    b.Navigation("Specialties");
                 });
 #pragma warning restore 612, 618
         }

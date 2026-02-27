@@ -5,25 +5,23 @@ namespace Pearlie.Data
 {
     public class AppDbContext : DbContext
     {
+        // The Constructor for our DB context
         public AppDbContext(DbContextOptions<AppDbContext> options)
             : base(options)
         {
         }
 
-        public DbSet<Provider> Providers { get; set; }
-        public DbSet<Address> Addresses { get; set; }
-        public DbSet<Plan> Plans { get; set; }
-        public DbSet<PlanYear> PlanYears { get; set; }
-        public DbSet<Specialty> Specialties { get; set; }
-        public DbSet<PlanNetworkTier> PlanNetworkTiers { get; set; }
+        public DbSet<Plan> Plans => Set<Plan>();
+        public DbSet<NetworkTier> NetworkTiers => Set<NetworkTier>();
+        public DbSet<Formulary> Formularies => Set<Formulary>();
+        public DbSet<PlanYear> PlanYears => Set<PlanYear>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.Entity<Provider>()
-                .HasIndex(p => p.Npi);
-
-            modelBuilder.Entity<Address>()
-                .HasIndex(a => new { a.City, a.State });
+            modelBuilder.Entity<Plan>()
+                .HasOne(p => p.Formulary)
+                .WithOne(f => f.Plan)
+                .HasForeignKey<Formulary>(f => f.PlanId);
         }
     }
 }
