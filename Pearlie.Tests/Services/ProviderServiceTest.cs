@@ -7,7 +7,7 @@ namespace Pearlie.Tests.Services
     {
         
         [Fact]
-        public void TestName()
+        public void TestServiceInterface()
         {
             var service = new ProviderService();
             var providers = service.GetProviders();

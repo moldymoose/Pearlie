@@ -1,10 +1,27 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Place Holder Title</title>
+    <title>Providers</title>
 </head>
 <body>
     <h1>Providers List</h1>
     <button id="loadBtn">Load Providers</button>
+    <ul id="providersList"></ul>
+
+    <script>
+        document.getElementById('loadBtn').addEventListener('click', async () => {
+            const response = await fetch('/api/providers');
+            const providers = await response.json();
+
+            const list = document.getElementById('providersList');
+            list.innerHTML = ''; // clear old items
+
+            providers.forEach(p => {
+                const li = document.createElement('li');
+                li.textContent = p.name + ' - ' + p.address + ' - (' + p.specialty + ')';
+                list.appendChild(li);
+            });
+        });
+    </script>
 </body>
 </html>
