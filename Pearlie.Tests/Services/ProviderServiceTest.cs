@@ -1,4 +1,5 @@
 using Pearlie.Models;
+using Pearlie.Services;
 
 namespace Pearlie.Tests.Services
 {
