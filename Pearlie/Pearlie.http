@@ -1,0 +1,6 @@
+@Pearlie_HostAddress = http://localhost:5167
+
+GET {{Pearlie_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
