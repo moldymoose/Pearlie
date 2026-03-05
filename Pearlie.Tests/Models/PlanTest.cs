@@ -1,16 +1,15 @@
-namespace Pearlie.Test.Models
+using Pearlie.Models;
+namespace Pearlie.Tests.Models;
+public class PlanTest
 {
-    public class PlanTest
+    [Fact]
+    public void TestPlanConstructor()
     {
-        [Fact]
-        public void TestPlanConstructor()
-        {
-            string plan_id = "30115FL0010001";
-            string marketing_name = "30115FL0010001";
+        string plan_id = "30115FL0010001";
+        string marketing_name = "30115FL0010001";
 
-            Plan plan = new Plan(plan_id, marketing_name);
-            AssertEquals(plan_id, plan.Plan_id);
-            AssertEquals(marketing_name, plan.Marketing_name);
-        }
+        Plan plan = new Plan(plan_id, marketing_name);
+        Assert.Equal(plan_id, plan.Plan_id);
+        Assert.Equal(marketing_name, plan.Marketing_name);
     }
 }
