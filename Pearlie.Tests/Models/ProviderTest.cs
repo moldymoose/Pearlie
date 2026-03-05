@@ -21,5 +21,9 @@ public class ProviderTest
         var Provider = new Provider(npi, type, name, address, accepting, specialty);
 
         Assert.Equal(npi, Provider.Npi);
+        Assert.Equal(name, Provider.Name);
+        Assert.Equal(address, Provider.Address);
+        Assert.Equal(accepting, Provider.Accepting);
+        Assert.Equal(specialty, Provider.Specialty);
     }
 }
