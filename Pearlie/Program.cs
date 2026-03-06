@@ -1,5 +1,7 @@
+using Microsoft.EntityFrameworkCore;
 using Pearlie.Interfaces;
 using Pearlie.Services;
+using Pearlie.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,10 +12,24 @@ builder.Services.AddSwaggerGen();
 
 
 // Register provider service
-builder.Services.AddSingleton<IProviderService, ProviderService>();
+builder.Services.AddScoped<IProviderService, ProviderService>();
 builder.Services.AddControllers();
 
+// Register the database
+builder.Services.AddDbContext<PearlieDbContext>(options => options.UseSqlite("Data Source=providers.db"));
+// Register the importer
+builder.Services.AddScoped<DataImporter>();
+
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<PearlieDbContext>();
+    db.Database.EnsureCreated();
+    
+    var importer = scope.ServiceProvider.GetRequiredService<DataImporter>();
+    importer.Import();
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

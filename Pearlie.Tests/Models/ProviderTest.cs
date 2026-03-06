@@ -16,19 +16,12 @@ public class ProviderTest
         };
         bool accepting = true;
         string specialty = "General Dentist";
-        List<Plan> plans = new()
-        {
-            new Plan("30115FL0010001", "BlueDental Copayment Plan Q"),
-            new Plan("30115FL0040001", "BlueDental Copayment Plan QF")
-        };
 
-        var provider = new Provider(npi, type, name, addresses, accepting, specialty, plans);
+        var provider = new Provider(npi, type, name, addresses, accepting, specialty);
 
         Assert.Equal(npi, provider.Npi);
         Assert.Equal(name, provider.Name);
         Assert.Equal(addresses, provider.Addresses);
-        Assert.Equal(accepting, provider.Accepting);
         Assert.Equal(specialty, provider.Specialty);
-        Assert.Equal(plans, provider.Plans);
     }
 }

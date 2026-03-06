@@ -1,12 +1,21 @@
+using System.Text.Json.Serialization;
+
 namespace Pearlie.Models
 {
     public class Name
     {
-        public string Last { get; private set; }
-        public string First { get; private set; }
-        public string Middle { get; private set; }
+        public int Id { get; set; }
 
-        public Name(string last, string first, string middle)
+        [JsonPropertyName("last")]
+        public string? Last { get; init; }
+        [JsonPropertyName("first")]
+        public string? First { get; init; }
+        [JsonPropertyName("middle")]
+        public string? Middle { get; init; }
+
+        public Name() { }
+
+        public Name(string? last, string? first, string? middle)
         {
             Last = last;
             First = first;

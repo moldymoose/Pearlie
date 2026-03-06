@@ -15,7 +15,7 @@ public class ProvidersController : ControllerBase
     [HttpGet]
     public IActionResult Get()
     {
-        var providers = _providerService.GetProviders();
+        var providers = _providerService.GetProviders("query");
         // Ok returns an HTTP 200 status code with the providers object in the body
         return Ok(providers);
     }

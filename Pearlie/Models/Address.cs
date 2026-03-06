@@ -1,15 +1,26 @@
+using System.Text.Json.Serialization;
+
 namespace Pearlie.Models
 {
     public class Address
     {
-        public string Address_1 { get; private set; }
-        public string Address_2 { get; private set; }
-        public string City { get; private set; }
-        public string State { get; private set; }
-        public string Zip { get; private set; }
-        public string Phone { get; private set; }
+        public int Id { get; set; }
+        [JsonPropertyName("address")]
+        public string? Address_1 { get; init; }
+        [JsonPropertyName("address_2")]
+        public string? Address_2 { get; init; }
+        [JsonPropertyName("city")]
+        public string? City { get; init; }
+        [JsonPropertyName("state")]
+        public string? State { get; init; }
+        [JsonPropertyName("zip")]
+        public string? Zip { get; init; }
+        [JsonPropertyName("phone")]
+        public string? Phone { get; init; }
 
-        public Address(string address_1, string city, string state, string zip, string phone)
+        public Address() { }
+
+        public Address(string? address_1, string? city, string? state, string? zip, string? phone)
         {
             Address_1 = address_1;
             Address_2 = "";
@@ -19,7 +30,7 @@ namespace Pearlie.Models
             Phone = phone;
         }
 
-        public Address(string address_1, string address_2, string city, string state, string zip, string phone)
+        public Address(string? address_1, string? address_2, string? city, string? state, string? zip, string? phone)
         {
             Address_1 = address_1;
             Address_2 = address_2;
