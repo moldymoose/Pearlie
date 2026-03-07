@@ -5,23 +5,44 @@
 </head>
 <body>
     <h1>Providers List</h1>
-    <button id="loadBtn">Load Providers</button>
+    <label for="input">State:</label>
+    <input type="text" id="input" placeholder="Example: FL">
+    <button id="searchBtn">Search</button>
+
     <ul id="providersList"></ul>
 
-    <script>
-        document.getElementById('loadBtn').addEventListener('click', async () => {
-            const response = await fetch('/api/providers');
+        <script>
+        document.getElementById('searchBtn').addEventListener('click', async () => {
+
+            const state = document.getElementById('input').value;
+
+            const response = await fetch('/api/providers/search', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ state: state })
+            });
+
             const providers = await response.json();
 
             const list = document.getElementById('providersList');
             list.innerHTML = ''; // clear old items
 
-            providers.forEach(p => {
-                const li = document.createElement('li');
-                li.textContent = p.name + ' - ' + p.address + ' - (' + p.specialty + ')';
-                list.appendChild(li);
+            providers.forEach(provider => {
+
+                if (provider.addresses) {
+                    provider.addresses.forEach(address => {
+                        const li = document.createElement('li');
+                        li.textContent =
+                            provider.name.first + " " + provider.name.last + " - " +
+                            address.city + ", " +
+                            address.state;
+                        list.appendChild(li);
+                    });
+                }
             });
         });
-    </script>
+        </script>
 </body>
 </html>
