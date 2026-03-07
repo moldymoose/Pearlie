@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Pearlie.DTOs;
 using Pearlie.Interfaces;
 
 [ApiController]
@@ -12,11 +13,11 @@ public class ProvidersController : ControllerBase
         _providerService = providerService;
     }
 
-    [HttpGet]
-    public IActionResult Get()
+    [HttpPost("search")]
+    public IActionResult SearchProviders([FromBody] ProviderSearchRequest request)
     {
-        var providers = _providerService.GetProviders("query");
-        // Ok returns an HTTP 200 status code with the providers object in the body
+        // for now ProviderSearchRequest is justa wrapper for a state
+        var providers = _providerService.GetProviders(request);
         return Ok(providers);
     }
 }

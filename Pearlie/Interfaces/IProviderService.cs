@@ -1,3 +1,4 @@
+using Pearlie.DTOs;
 using Pearlie.Models;
 
 namespace Pearlie.Interfaces
@@ -5,6 +6,7 @@ namespace Pearlie.Interfaces
     // This is the basic interface that will accept queries and return a list of providers
     public interface IProviderService
     {
-        List<Provider> GetProviders(string query);
+        // queries now take the form of a ProviderSearchRequest object
+        List<Provider> GetProviders(ProviderSearchRequest request);
     }
 }

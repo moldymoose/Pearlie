@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Pearlie.Data;
+using Pearlie.DTOs;
 using Pearlie.Interfaces;
 using Pearlie.Models;
 
@@ -14,9 +15,19 @@ namespace Pearlie.Services
             _db = db;
         }
 
-        public List<Provider> GetProviders(string query)
+        public List<Provider> GetProviders(ProviderSearchRequest request)
         {
-            return _db.Providers.Include(p => p.Name).Include(p => p.Addresses).ToList();
+            var query = _db.Providers
+                .Include(p => p.Name)
+                .Include(p => p.Addresses)
+                .AsQueryable();
+
+            if (!string.IsNullOrEmpty(request.State))
+            {
+                query = query.Where(p => p.Addresses.Any(a => a.State == request.State));
+            }
+
+            return query.ToList();
         }
     }
 }
