@@ -9,9 +9,23 @@
     <input type="text" id="input" placeholder="Example: FL">
     <button id="searchBtn">Search</button>
 
+    <div>
+        <label for="pageSize">Results per page:</label>
+        <select id="pageSize">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+        </select>
+    </div>
+
     <ul id="providersList"></ul>
+    <div id="pagination"></div>
 
         <script>
+        let allGrouped = {};
+        let currentPage = 1;
+
         document.getElementById('searchBtn').addEventListener('click', async () => {
 
             const state = document.getElementById('input').value;
@@ -26,23 +40,70 @@
 
             const providers = await response.json();
 
-            const list = document.getElementById('providersList');
-            list.innerHTML = ''; // clear old items
-
+            allGrouped = {};
             providers.forEach(provider => {
-
+                const fullName = `${provider.name.first} ${provider.name.last}`;
+                if (!allGrouped[fullName]) {
+                    allGrouped[fullName] = [];
+                }
                 if (provider.addresses) {
                     provider.addresses.forEach(address => {
-                        const li = document.createElement('li');
-                        li.textContent =
-                            provider.name.first + " " + provider.name.last + " - " +
-                            address.city + ", " +
-                            address.state;
-                        list.appendChild(li);
+                        allGrouped[fullName].push(`${address.city}, ${address.state}`);
                     });
                 }
             });
+
+            currentPage = 1;
+            displayPage();
         });
+
+        document.getElementById('pageSize').addEventListener('change', () => {
+            currentPage = 1;
+            displayPage();
+        });
+
+        function displayPage() {
+            const pageSize = parseInt(document.getElementById('pageSize').value);
+            const names = Object.keys(allGrouped);
+            const totalPages = Math.ceil(names.length / pageSize);
+
+            const list = document.getElementById('providersList');
+            list.innerHTML = '';
+
+            const start = (currentPage - 1) * pageSize;
+            const end = start + pageSize;
+            const pageNames = names.slice(start, end);
+
+            pageNames.forEach(name => {
+                const li = document.createElement('li');
+                li.innerHTML = `<strong>${name}</strong><br>${allGrouped[name].join('<br>')}`;
+                list.appendChild(li);
+            });
+
+            // Pagination controls
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = '';
+
+            if (totalPages > 1) {
+                if (currentPage > 1) {
+                    const prev = document.createElement('button');
+                    prev.textContent = 'Previous';
+                    prev.onclick = () => { currentPage--; displayPage(); };
+                    pagination.appendChild(prev);
+                }
+
+                const pageInfo = document.createElement('span');
+                pageInfo.textContent = ` Page ${currentPage} of ${totalPages} `;
+                pagination.appendChild(pageInfo);
+
+                if (currentPage < totalPages) {
+                    const next = document.createElement('button');
+                    next.textContent = 'Next';
+                    next.onclick = () => { currentPage++; displayPage(); };
+                    pagination.appendChild(next);
+                }
+            }
+        }
         </script>
 </body>
 </html>
