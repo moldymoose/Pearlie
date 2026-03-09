@@ -14,10 +14,9 @@ public class ProviderTest
             // This second address will test the overloaded function that inputs the address_2 field
             new Address("201 BUSINESS PARK DR", "STE 101", "RINCON", "GA", "31326", "9128262273")
         };
-        bool accepting = true;
-        string specialty = "General Dentist";
+        List<string> specialty = new() {"General Dentist"};
 
-        var provider = new Provider(npi, type, name, addresses, accepting, specialty);
+        var provider = new Provider(1, npi, type, name, addresses, specialty);
 
         Assert.Equal(npi, provider.Npi);
         Assert.Equal(name, provider.Name);
