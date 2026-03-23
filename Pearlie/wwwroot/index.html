@@ -9,255 +9,43 @@
     }
   }
   </script>
+
   <title>Providers</title>
   <link rel="stylesheet" href="/css/styles.css">
 </head>
-<body>
 
+<body>
+  <!-- Canvas for THREE.js -->
   <canvas id="threeCanvas"></canvas>
 
+  <!-- Pearlie's messages will appear in this box-->
   <div id="speechBubble"></div>
 
+  <!-- This pannel will be hidden by default and appear when query is performed -->
   <div id="providerPanel">
     <h1>Provider List</h1>
+
     <div id="providerList"></div>
-      <label for="pageSize">Results per page:</label>
-      <select id="pageSize">
-          <option value="5">5</option>
-          <option value="10" selected>10</option>
-          <option value="25">25</option>
-          <option value="50">50</option>
-      </select>
-      <ul id="providersList"></ul>
-      <div id="pagination"></div>
+
+    <label for="pageSize">Results per page:</label>
+    <select id="pageSize">
+      <option value="5">5</option>
+      <option value="10" selected>10</option>
+      <option value="25">25</option>
+      <option value="50">50</option>
+    </select>
+
+    <ul id="providersList"></ul>
+    <div id="pagination"></div>
   </div>
 
+  <!-- This bar will contain the user's input -->
   <div id="inputBar">
     <input id="input" placeholder="Example: FL"/>
     <button id="searchBtn">Search</button>
   </div>
 
-<script type="module">
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-
-// === Scene Setup ===
-// Define canvas, scene, and setup renderer
-const canvas = document.getElementById('threeCanvas');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
-renderer.setSize(window.innerWidth, window.innerHeight);
-const scene = new THREE.Scene();
-
-
-// Set up camera FOV, aspect, clipping planes
-const camera = new THREE.PerspectiveCamera(
-  60,
-  window.innerWidth / window.innerHeight,
-  0.1,
-  100
-);
-// and position
-camera.position.set(0, 1.5, 20);
-
-// Add fill light and directional light (will probably tweak later)
-scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1));
-const dir = new THREE.DirectionalLight(0xffffff, 1);
-dir.position.set(3, 5, 2);
-scene.add(dir);
-
-// Import character
-let modelRef; // the model reference
-
-// Load the character
-const loader = new GLTFLoader();
-
-loader.load('/models/Pearlie.glb', (gltf) => {
-  modelRef = gltf.scene;
-  scene.add(modelRef);
-
-  // initialize character position to 0,0,0 
-  modelRef.position.set(0,0,0);
-});
-
-
-// === 2d Repositioning Logic ===
-// This logic lets us place the character in 3d space based on our 2d window
-
-const raycaster = new THREE.Raycaster();
-// The normalized display coordinates are coordinates in 2d screen space
-const ndc = new THREE.Vector2();
-
-// Plane at origin facing camera (Pearlie moves along this)
-const planeZ = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
-
-// this funcion just serves to redefine character posiiton
-function moveCharacter(leftPercent = 0.5, rightPercent = 0.5) {
-  // converts from screen percentage to screen coordinates
-  ndc.x = leftPercent * 2 - 1;
-  ndc.y = rightPercent * 2 - 1;
-
-  console.log(ndc.x);
-}
-
-const targetPosition = new THREE.Vector3();
-function updateCharacterPosition() {
-  if (!modelRef) return;
-  // we use the raycaster to find where our ray passing through the ndc intersects with our plane to get 3d coordinates
-  raycaster.setFromCamera(ndc, camera);
-
-  raycaster.ray.intersectPlane(planeZ, targetPosition);
-  modelRef.position.lerp(targetPosition, 0.08);
-
-  // character looks at camera (may change to mouse or something later)
-  modelRef.lookAt(camera.position);
-}
-
-// === Interface ===
-const bubble = document.getElementById('speechBubble');
-const panel = document.getElementById('providerPanel');
-const list = document.getElementById('providerList');
-
-function showSpeech(text) {
-  bubble.innerText = text;
-
-  bubble.style.left = "50%";
-  bubble.style.top = "20%";
-
-  bubble.style.display = 'block';
-
-  setTimeout(() => {
-    bubble.style.display = 'none';
-  }, 3000);
-}
-
-function showProviders(data) {
-  panel.style.display = 'block';
-
-  list.innerHTML = '';
-
-  data.forEach(p => {
-    const div = document.createElement('div');
-    div.className = 'providerCard';
-    div.innerHTML = `
-      <strong>${p.name}</strong><br/>
-      ${p.address}<br/>
-      ${p.phone}
-    `;
-    list.appendChild(div);
-  });
-}
-
-// Original Provider Frontend Logic
-let allGrouped = {};
-let currentPage = 1;
-
-document.getElementById('searchBtn').addEventListener('click', async () => {
-  const state = document.getElementById('input').value;
-
-  showSpeech("Okay, I'll try to find you dental providers in " + state);
-  moveCharacter(0.1, 0.5);
-  panel.style.display = 'block';
-
-
-  const response = await fetch('/api/providers/search', {
-      method: 'POST',
-      headers: {
-          'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ state: state })
-  });
-
-  const providers = await response.json();
-
-  allGrouped = {};
-  providers.forEach(provider => {
-      const fullName = `${provider.name.first} ${provider.name.last}`;
-      if (!allGrouped[fullName]) {
-          allGrouped[fullName] = [];
-      }
-      if (provider.addresses) {
-          provider.addresses.forEach(address => {
-              allGrouped[fullName].push(`${address.city}, ${address.state}`);
-          });
-      }
-  });
-
-  currentPage = 1;
-  displayPage();
-});
-
-function displayPage() {
-    const pageSize = parseInt(document.getElementById('pageSize').value);
-    const names = Object.keys(allGrouped);
-    const totalPages = Math.ceil(names.length / pageSize);
-
-    const list = document.getElementById('providersList');
-    list.innerHTML = '';
-
-    const start = (currentPage - 1) * pageSize;
-    const end = start + pageSize;
-    const pageNames = names.slice(start, end);
-
-    pageNames.forEach(name => {
-        const li = document.createElement('li');
-        li.innerHTML = `<strong>${name}</strong><br>${allGrouped[name].join('<br>')}`;
-        list.appendChild(li);
-    });
-
-    // Pagination controls
-    const pagination = document.getElementById('pagination');
-    pagination.innerHTML = '';
-
-    if (totalPages > 1) {
-        if (currentPage > 1) {
-            const prev = document.createElement('button');
-            prev.textContent = 'Previous';
-            prev.onclick = () => { currentPage--; displayPage(); };
-            pagination.appendChild(prev);
-        }
-
-        const pageInfo = document.createElement('span');
-        pageInfo.textContent = ` Page ${currentPage} of ${totalPages} `;
-        pagination.appendChild(pageInfo);
-
-        if (currentPage < totalPages) {
-            const next = document.createElement('button');
-            next.textContent = 'Next';
-            next.onclick = () => { currentPage++; displayPage(); };
-            pagination.appendChild(next);
-        }
-    }
-}
-
-// === Window Resize Logic ===
-// updates camera aspect ratio and render resolution to match browser window
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
-
-
-// === Main Three.js animation Logic ===
-// clock is used for time delta
-// animate() uses requestAnimationFrame to schedule itself to be run again before the next repaint
-
-const clock = new THREE.Clock();
-
-function animate() {
-  requestAnimationFrame(animate);
-
-  // unused for now but will be useful when we have pearlie switch between animations
-  const dt = clock.getDelta();
-
-  // we continuously check to update character position
-  updateCharacterPosition();
-
-  renderer.render(scene, camera);
-}
-
-animate();
-</script>
-
+  <!-- Entry point for our js logic -->
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>
