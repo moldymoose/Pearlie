@@ -33,6 +33,8 @@ class WebApp {
     this.loadModel();
     this.bindEvents();
     this.animate();
+
+    this.character.welcome();
   }
 
   // Loads 3d model and assigns it to character object
@@ -74,6 +76,7 @@ class WebApp {
     this.renderProviders();
   }
 
+  // Takes the raw provider data and groups the relevant data
   groupProviders(raw) {
     const grouped = {};
 
@@ -90,6 +93,7 @@ class WebApp {
     return grouped;
   }
 
+  // Passes the grouped providers and page data to the ui render method
   renderProviders() {
     this.ui.renderProviders(
       this.groupedProviders,
@@ -98,6 +102,7 @@ class WebApp {
     );
   }
 
+  // updates character position and requests a rendered frame (semi recursivly)
   animate() {
     const loop = () => {
       this.character.update();
