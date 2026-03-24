@@ -23,17 +23,21 @@
 
   <!-- This pannel will be hidden by default and appear when query is performed -->
   <div id="providerPanel">
-    <h1>Provider List</h1>
+    <div class="panel-header">
+      <h1>Provider List</h1>
+      <div class="panel-controls">
+        <label for="pageSize">Results per page:</label>
+          <select id="pageSize">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+      </select>
+      </div>
+    </div>
 
     <div id="providerList"></div>
 
-    <label for="pageSize">Results per page:</label>
-    <select id="pageSize">
-      <option value="5">5</option>
-      <option value="10" selected>10</option>
-      <option value="25">25</option>
-      <option value="50">50</option>
-    </select>
 
     <ul id="providersList"></ul>
     <div id="pagination"></div>

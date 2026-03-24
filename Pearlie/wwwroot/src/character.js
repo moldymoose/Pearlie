@@ -64,8 +64,12 @@ export class Character {
   move(leftPercent = 0.5, topPercent = 0.5) {
     this.ndc.x = leftPercent * 2 - 1;
     this.ndc.y = (1 - topPercent) * 2 - 1;
-    this.bubble.style.left = `${leftPercent * 100}%`;
-    this.bubble.style.top = `${topPercent * 100}%`;
+
+    this.bubble.style.left = `${leftPercent * 100 + 8}%`;
+
+    this.bubble.style.top = `${topPercent * 100 - 20}%`;
+
+    this.bubble.style.transform = "translate(-50%, -100%)";
   }
 
   update() {

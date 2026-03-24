@@ -57,6 +57,13 @@ class WebApp {
       this.currentPage = e.detail;
       this.renderProviders();
     });
+
+    document.getElementById('pageSize')
+      .addEventListener('change', (e) => {
+        this.pageSize = parseInt(e.target.value, 10);
+        this.currentPage = 1;
+        this.renderProviders();
+      })
   }
 
   // Gets contents of user input and does API call to get providers based on user input

@@ -7,7 +7,7 @@ export class SceneManager {
       antialias: true,
       alpha: true
     });
-
+    this.renderer.setClearColor(0x000000, 0);
     this.renderer.setSize(window.innerWidth, window.innerHeight);
 
     this.scene = new THREE.Scene();
