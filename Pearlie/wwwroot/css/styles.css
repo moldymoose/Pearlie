@@ -1,4 +1,7 @@
-/* Base layout */
+:root {
+  --input-bar-height: 60px;
+}
+
 body {
   margin: 0;
   overflow: hidden;
@@ -15,13 +18,14 @@ canvas {
   z-index: 10;
 }
 
-/* Input bar */
 #inputBar {
   position: fixed;
   bottom: 0;
   width: 100%;
+  height: var(--input-bar-height);
   display: flex;
   padding: 10px;
+  box-sizing: border-box;
   background: rgba(0, 0, 0, 0.6);
   z-index: 15;
 }
@@ -52,8 +56,8 @@ canvas {
   position: fixed;
   right: 0;
   top: 0;
+  bottom: var(--input-bar-height);
   width: 80%;
-  height: 100%;
   background: rgba(255, 255, 255, 0.95);
   overflow-y: auto;
   display: none;
