@@ -65,11 +65,63 @@ canvas {
   z-index: 5;
 }
 
-.providerCard {
-  border-bottom: 1px solid #ddd;
-  padding: 10px;
+#providersList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+  padding: 8px;
 }
 
-.hidden {
-  display: none;
+.provider-card {
+  background: #222;
+  border: 1px solid #333;
+  border-radius: 10px;
+
+  height: 260px;              /* fixed height */
+  display: flex;
+  flex-direction: column;
+
+  padding: 10px;
+  box-sizing: border-box;
+  overflow: hidden;           /* important */
+}
+
+.provider-header h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.provider-meta {
+  font-size: 11px;
+  color: #bbb;
+  margin-top: 6px;
+  display: grid;
+  gap: 2px;
+}
+
+.address-list {
+  margin-top: 8px;
+  flex: 1;
+  overflow-y: auto;     /* internal scrolling */
+  padding-right: 4px;
+}
+
+.address-card {
+  background: #181818;
+  border: 1px solid #2a2a2a;
+  border-radius: 6px;
+
+  padding: 6px;
+  margin-bottom: 6px;
+
+  font-size: 11px;
+}
+
+.address-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.address-list::-webkit-scrollbar-thumb {
+  background: #444;
+  border-radius: 3px;
 }

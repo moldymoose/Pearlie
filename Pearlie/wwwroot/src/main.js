@@ -83,10 +83,24 @@ class WebApp {
     raw.forEach(p => {
       const name = `${p.name.first} ${p.name.last}`;
 
-      if (!grouped[name]) grouped[name] = [];
+      if (!grouped[name]) {
+        grouped[name] = {
+          npi: p.npi,
+          type: p.type,
+          specialty: p.specialty?.join(', ') || '',
+          addresses: []
+        };
+      }
 
       p.addresses?.forEach(a => {
-        grouped[name].push(`${a.city}, ${a.state}`);
+        grouped[name].addresses.push({
+          address: a.address,
+          address_2: a.address_2,
+          city: a.city,
+          state: a.state,
+          zip: a.zip,
+          phone: a.phone
+        });
       });
     });
 
