@@ -19,6 +19,8 @@ builder.Services.AddControllers();
 // Register the database
 builder.Services.AddDbContext<PearlieDbContext>(options => options.UseSqlite("Data Source=providers.db"));
 // Register the importer
+builder.Services.AddHttpClient(); // enables HttpClient injection
+builder.Services.AddScoped<IGeocodingService, NominatimGeocodingService>();
 builder.Services.AddScoped<DataImporter>();
 
 var app = builder.Build();
@@ -29,7 +31,7 @@ using (var scope = app.Services.CreateScope())
     db.Database.EnsureCreated();
     
     var importer = scope.ServiceProvider.GetRequiredService<DataImporter>();
-    importer.Import();
+    importer.ImportAsync().GetAwaiter().GetResult();
 }
 
 // Configure the HTTP request pipeline.

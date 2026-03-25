@@ -18,6 +18,10 @@ namespace Pearlie.Models
         [JsonPropertyName("phone")]
         public string? Phone { get; init; }
 
+        // For geocoding
+        public double? Latitude { get; set; }
+        public double? Longitude { get; set; }
+
         public Address() { }
 
         public Address(string? address_1, string? city, string? state, string? zip, string? phone)
