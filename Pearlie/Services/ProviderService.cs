@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Pearlie.Data;
 using Pearlie.DTOs;
 using Pearlie.Interfaces;
-using Pearlie.Models;
 
 namespace Pearlie.Services
 {
@@ -15,19 +14,40 @@ namespace Pearlie.Services
             _db = db;
         }
 
-        public List<Provider> GetProviders(ProviderSearchRequest request)
+        public List<AddressResultDTO> GetProviders(ProviderSearchRequest request)
         {
-            var query = _db.Providers
-                .Include(p => p.Name)
-                .Include(p => p.Addresses)
+            var addresses = _db.Addresses
+                .Include(a => a.Provider)
+                    .ThenInclude(p => p.Name)
                 .AsQueryable();
 
             if (!string.IsNullOrEmpty(request.State))
             {
-                query = query.Where(p => p.Addresses.Any(a => a.State == request.State));
+                addresses = addresses.Where(a => a.State == request.State);
             }
 
-            return query.ToList();
+            return addresses
+                .Select(a => new AddressResultDTO 
+                {
+                    Id = a.Id,
+                    Address_1 = a.Address_1,
+                    Address_2 = a.Address_2,
+                    City = a.City,
+                    State = a.State,
+                    Zip = a.Zip,
+                    Phone = a.Phone,
+                    Latitude = a.Latitude,
+                    Longitude = a.Longitude,
+                    Provider = new ProviderDTO
+                    {
+                        Id = a.Provider.Id,
+                        Npi = a.Provider.Npi,
+                        Type = a.Provider.Type,
+                        Name = a.Provider.Name,
+                        Specialty = a.Provider.Specialty
+                    }
+                })
+                .ToList();
         }
     }
 }

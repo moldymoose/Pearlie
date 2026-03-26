@@ -223,13 +223,13 @@ canvas {
   font-size: 18px;
   font-weight: 700;
 
-  color: #111;
+  color: rgb(0, 118, 209);
 }
 
 /* Meta */
 .provider-meta {
   font-size: 14px;
-  color: var(--muted);
+  color: rgb(201, 219, 226);
 
   margin-top: 8px;
 
@@ -238,7 +238,7 @@ canvas {
 }
 
 .provider-meta strong {
-  color: #111;
+  color: #eaeaea;
 }
 
 /* Address list */

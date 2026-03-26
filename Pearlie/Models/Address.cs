@@ -18,6 +18,10 @@ namespace Pearlie.Models
         [JsonPropertyName("phone")]
         public string? Phone { get; init; }
 
+        // Foreign key and navigational element
+        public int ProviderId { get; set; }
+        public Provider Provider { get; set; }
+
         // For geocoding
         public double? Latitude { get; set; }
         public double? Longitude { get; set; }

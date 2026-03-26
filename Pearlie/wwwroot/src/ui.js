@@ -12,53 +12,36 @@ export class UIManager {
     this.panel.style.display = 'block';
   }
 
-  renderProviders(grouped, page, pageSize) {
-    const names = Object.keys(grouped);
-
+  renderProviders(addresses, page, pageSize) {
     const start = (page - 1) * pageSize;
-    const pageNames = names.slice(start, start + pageSize);
+    const pageItems = addresses.slice(start, start + pageSize);
 
     this.paginatedList.innerHTML = '';
 
-    pageNames.forEach(name => {
-      const provider = grouped[name];
-
+    pageItems.forEach(item => {
       const card = document.createElement('div');
-      card.className = 'provider-card';
+      card.className = 'address-card';
 
       card.innerHTML = `
         <div class="provider-header">
-          <h3>${name}</h3>
+          <h3>${item.provider.name}</h3>
         </div>
 
         <div class="provider-meta">
-          <div><strong>Specialty:</strong> ${provider.specialty || 'N/A'}</div>
-          <div><strong>NPI:</strong> ${provider.npi || 'N/A'}</div>
-          <div><strong>Type:</strong> ${provider.type || 'N/A'}</div>
+          <div><strong>Specialty:</strong> ${item.provider.specialty || 'N/A'}</div>
         </div>
 
-        <div class="address-list"></div>
+        <div class="address-details">
+          <div>${item.address}${item.address_2 ? `, ${item.address_2}` : ''}</div>
+          <div>${item.city}, ${item.state} ${item.zip}</div>
+          <div>${item.phone ? `<a href="tel:${item.phone}">${item.phone}</a>` : ''}</div>
+        </div>
       `;
-
-      const addrContainer = card.querySelector('.address-list');
-
-      provider.addresses.forEach(a => {
-        const addr = document.createElement('div');
-        addr.className = 'address-card';
-
-        addr.innerHTML = `
-          <div>${a.address}${a.address_2 ? `, ${a.address_2}` : ''}</div>
-          <div>${a.city}, ${a.state} ${a.zip}</div>
-          <div>${a.phone ? `<a href="tel:${a.phone}">${a.phone}</a>` : ''}</div>
-        `;
-
-        addrContainer.appendChild(addr);
-      });
 
       this.paginatedList.appendChild(card);
     });
 
-    this.renderPagination(names.length, page, pageSize);
+    this.renderPagination(addresses.length, page, pageSize);
   }
 
   renderPagination(totalItems, page, pageSize) {

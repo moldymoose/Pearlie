@@ -72,12 +72,12 @@ class WebApp {
 
     this.character.showSpeech(`Searching in ${state}`);
     this.ui.showPanel();
-
     this.character.move(0.1, 0.6);
 
     const data = await API.fetchProviders(state);
 
-    this.groupedProviders = this.groupProviders(data);
+    // Map raw addresses directly
+    this.groupedProviders = this.groupProviders(data); 
     this.currentPage = 1;
 
     this.renderProviders();
@@ -85,33 +85,21 @@ class WebApp {
 
   // Takes the raw provider data and groups the relevant data
   groupProviders(raw) {
-    const grouped = {};
-
-    raw.forEach(p => {
-      const name = `${p.name.first} ${p.name.last}`;
-
-      if (!grouped[name]) {
-        grouped[name] = {
-          npi: p.npi,
-          type: p.type,
-          specialty: p.specialty?.join(', ') || '',
-          addresses: []
-        };
+    // raw is now an array of addresses with provider info
+    return raw.map(a => ({
+      address: a.address_1,
+      address_2: a.address_2,
+      city: a.city,
+      state: a.state,
+      zip: a.zip,
+      phone: a.phone,
+      provider: {
+        name: `${a.provider.name.first} ${a.provider.name.last}`,
+        npi: a.provider.npi,
+        type: a.provider.type,
+        specialty: a.provider.specialty?.join(', ') || ''
       }
-
-      p.addresses?.forEach(a => {
-        grouped[name].addresses.push({
-          address: a.address,
-          address_2: a.address_2,
-          city: a.city,
-          state: a.state,
-          zip: a.zip,
-          phone: a.phone
-        });
-      });
-    });
-
-    return grouped;
+    }));
   }
 
   // Passes the grouped providers and page data to the ui render method
