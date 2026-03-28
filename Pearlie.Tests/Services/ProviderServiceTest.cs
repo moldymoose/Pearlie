@@ -68,5 +68,75 @@ namespace Pearlie.Tests.Services
             Assert.Single(result[0].Addresses);
             Assert.Equal("32223", result[0].Addresses[0].Zip);
         }
+
+        [Fact]
+        public void GetProviders_EmptyState_ReturnsAllProviders()
+        {
+            var db = CreateMockContext();
+
+            db.Providers.Add(new Provider(1, "111", "INDIVIDUAL",
+                new Name("A", "B", ""),
+                new List<Address> { new Address("1 Main St", "Atlanta", "GA", "30301", "4045550000") },
+                new List<string>()));
+
+            db.Providers.Add(new Provider(2, "222", "INDIVIDUAL",
+                new Name("C", "D", ""),
+                new List<Address> { new Address("2 Oak Ave", "Miami", "FL", "33101", "3055550000") },
+                new List<string>()));
+
+            db.SaveChanges();
+
+            var service = new ProviderService(db);
+            var result = service.GetProviders(new ProviderSearchRequest { State = "" });
+
+            Assert.Equal(2, result.Count);
+        }
+
+        [Fact]
+        public void GetProviders_NoMatch_ReturnsEmpty()
+        {
+            var db = CreateMockContext();
+
+            db.Providers.Add(new Provider(1, "111", "INDIVIDUAL",
+                new Name("A", "B", ""),
+                new List<Address> { new Address("1 Main St", "Atlanta", "GA", "30301", "4045550000") },
+                new List<string>()));
+
+            db.SaveChanges();
+
+            var service = new ProviderService(db);
+            var result = service.GetProviders(new ProviderSearchRequest { State = "TX" });
+
+            Assert.Empty(result);
+        }
+
+        [Fact]
+        public void GetProviders_MultipleProvidersInState_ReturnsAll()
+        {
+            var db = CreateMockContext();
+
+            db.Providers.Add(new Provider(1, "111", "INDIVIDUAL",
+                new Name("A", "B", ""),
+                new List<Address> { new Address("1 Main St", "Orlando", "FL", "32801", "4075550000") },
+                new List<string>()));
+
+            db.Providers.Add(new Provider(2, "222", "INDIVIDUAL",
+                new Name("C", "D", ""),
+                new List<Address> { new Address("2 Oak Ave", "Miami", "FL", "33101", "3055550000") },
+                new List<string>()));
+
+            db.Providers.Add(new Provider(3, "333", "INDIVIDUAL",
+                new Name("E", "F", ""),
+                new List<Address> { new Address("3 Pine Rd", "Atlanta", "GA", "30301", "4045550000") },
+                new List<string>()));
+
+            db.SaveChanges();
+
+            var service = new ProviderService(db);
+            var result = service.GetProviders(new ProviderSearchRequest { State = "FL" });
+
+            Assert.Equal(2, result.Count);
+            Assert.All(result, p => Assert.Contains(p.Addresses, a => a.State == "FL"));
+        }
     }
 }
