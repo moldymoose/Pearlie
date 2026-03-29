@@ -51,6 +51,11 @@ class WebApp {
         this.handleSearch();
       });
 
+    document.getElementById('naturalSearchBtn')
+      .addEventListener('click', () => {
+        this.handleNaturalSearch();
+      });
+
     window.addEventListener('resize', () => this.scene.resize());
 
     window.addEventListener('pageChange', (e) => {
@@ -76,6 +81,23 @@ class WebApp {
     this.character.move(0.1, 0.6);
 
     const data = await API.fetchProviders(state);
+
+    this.groupedProviders = this.groupProviders(data);
+    this.currentPage = 1;
+
+    this.renderProviders();
+  }
+
+  // Sends raw natural language input to the NER-backed search endpoint
+  async handleNaturalSearch() {
+    const query = document.getElementById('input').value;
+
+    this.character.showSpeech(`Let me find that for you...`);
+    this.ui.showPanel();
+
+    this.character.move(0.1, 0.6);
+
+    const data = await API.fetchProvidersNatural(query);
 
     this.groupedProviders = this.groupProviders(data);
     this.currentPage = 1;
