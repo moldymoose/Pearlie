@@ -14,10 +14,9 @@ public class ProvidersController : ControllerBase
     }
 
     [HttpPost("search")]
-    public IActionResult SearchProviders([FromBody] ProviderSearchRequest request)
+    public async Task<IActionResult> SearchProviders([FromBody] ProviderSearchRequest request)
     {
-        // for now ProviderSearchRequest is justa wrapper for a state
-        var providers = _providerService.GetProviders(request);
+        var providers = await _providerService.GetProviders(request);
         return Ok(providers);
     }
 }

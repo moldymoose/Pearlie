@@ -10,8 +10,9 @@ public class NominatimGeocodingService : IGeocodingService
         _http.DefaultRequestHeaders.UserAgent.ParseAdd("PearlieApp/1.0");
     }
 
-    public async Task<(double lat, double lng)?> GeocodeAsync(string address)
+    public async Task<(double latitude, double longitude)?> GeocodeAsync(string address)
     {
+        // url points to phil's containerized instance of Nominatim
         var url =
             "http://geo.moldymoose.com/search" +
             $"?q={Uri.EscapeDataString(address)}&format=json&limit=1";

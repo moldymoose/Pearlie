@@ -29,6 +29,7 @@ export class UIManager {
 
         <div class="provider-meta">
           <div><strong>Specialty:</strong> ${item.provider.specialty || 'N/A'}</div>
+          <div><strong>Distance:</strong> ${Math.round(item.distance)} miles</div>
         </div>
 
         <div class="address-details">

@@ -25,16 +25,17 @@ public class DataImporter
         );
 
         var providers = JsonSerializer.Deserialize<List<Provider>>(json);
-        if (providers == null) return;
-        var floridaProviders = providers
+
+        if (providers == null) return;          // return if there are no providers in the deserialized list
+        var floridaProviders = providers        // select providers that have addresses and any of the addresses are in florida
             .Where(p => p.Addresses != null &&
                         p.Addresses.Any(a =>
                             a.State != null &&
                             a.State.Trim().Equals("FL", StringComparison.OrdinalIgnoreCase)))
             .ToList();
 
-        var allAddresses = floridaProviders
-            .Where(p => p.Addresses != null)
+        var allAddresses = floridaProviders     // create list of addresses from our list of providers
+            .Where(p => p.Addresses != null)    // since we are more concerned with the addresses for geolocation
             .SelectMany(p => p.Addresses!)
             .ToList();
 
@@ -43,8 +44,10 @@ public class DataImporter
             MaxDegreeOfParallelism = 4
         };
 
+        // Runs a for each loop with parallelism (max 4 from our options)
         await Parallel.ForEachAsync(allAddresses, options, async (addr, ct) =>
         {
+            // Build full address from individual parts
             var parts = new List<string> { addr.Address_1 };
 
             if (!string.IsNullOrWhiteSpace(addr.Address_2))
@@ -56,15 +59,17 @@ public class DataImporter
 
             var fullAddress = string.Join(", ", parts);
 
+            // get geolocation from full address using geocoding service
             var result = await _geocoder.GeocodeAsync(fullAddress);
 
             if (result.HasValue)
             {
-                addr.Latitude = result.Value.lat;
-                addr.Longitude = result.Value.lng;
+                addr.Latitude = result.Value.latitude;
+                addr.Longitude = result.Value.longitude;
             }
         });
 
+        // Add list of providers to database after geocoded
         _db.Providers.AddRange(floridaProviders);
         await _db.SaveChangesAsync();
     }

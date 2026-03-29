@@ -1,4 +1,5 @@
 public interface IGeocodingService
 {
-    Task<(double lat, double lng)?> GeocodeAsync(string address);
+    // Task returns tuple of latitude and longitude
+    public Task<(double latitude, double longitude)?> GeocodeAsync(string address);
 }

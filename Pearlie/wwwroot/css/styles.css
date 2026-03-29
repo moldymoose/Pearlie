@@ -1,7 +1,7 @@
 :root {
   --input-bar-height: 72px;
 
-  /* controlled palette */
+  /* palette */
   --primary: #2f6fed;
   --secondary: rgb(52, 192, 247);
   --accent: #7c5cff;
@@ -21,7 +21,7 @@ html, body {
   width: 100%;
 }
 
-/* Base background with layered gradients */
+/* Base background */
 body {
   margin: 0;
   overflow: hidden;
@@ -71,6 +71,11 @@ canvas {
 /* Input */
 #input {
   flex: 1;
+}
+#range {
+  width: 10%;
+}
+#input, #range {
   padding: 14px 16px;
   font-size: 18px;
 
@@ -152,7 +157,7 @@ canvas {
   border-top: 8px solid #ffffff;
 }
 
-/* optional border outline for tail */
+/* outline for tail */
 #speechBubble::before {
   content: "";
   position: absolute;

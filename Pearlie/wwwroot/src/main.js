@@ -68,16 +68,16 @@ class WebApp {
 
   // Gets contents of user input and does API call to get providers based on user input
   async handleSearch() {
-    const state = document.getElementById('input').value;
+    const address = document.getElementById('input').value;
+    const range = parseFloat(document.getElementById('range').value || '25');
 
-    this.character.showSpeech(`Searching in ${state}`);
+    this.character.showSpeech(`Searching in ${address}`);
     this.ui.showPanel();
     this.character.move(0.1, 0.6);
 
-    const data = await API.fetchProviders(state);
+    const data = await API.fetchProviders(address, range);
 
-    // Map raw addresses directly
-    this.groupedProviders = this.groupProviders(data); 
+    this.groupedProviders = this.groupProviders(data);
     this.currentPage = 1;
 
     this.renderProviders();
@@ -93,6 +93,7 @@ class WebApp {
       state: a.state,
       zip: a.zip,
       phone: a.phone,
+      distance : a.distance,
       provider: {
         name: `${a.provider.name.first} ${a.provider.name.last}`,
         npi: a.provider.npi,
