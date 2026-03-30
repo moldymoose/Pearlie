@@ -7,6 +7,6 @@ namespace Pearlie.Interfaces
     public interface IProviderService
     {
         // queries now take the form of a ProviderSearchRequest object
-        List<Provider> GetProviders(ProviderSearchRequest request);
+        public Task<List<AddressResultDTO>> GetProviders(ProviderSearchRequest request);
     }
 }

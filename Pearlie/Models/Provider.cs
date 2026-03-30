@@ -17,7 +17,6 @@ namespace Pearlie.Models
         [JsonPropertyName("specialty")]
         public List<string>? Specialty { get; init; }
 
-        // Apparently a parameterless constructor is required by the entity framework...?
         public Provider() { }
 
         public Provider(int id, string? npi, string? type, Name? name, List<Address>? addresses, List<string>? specialty)

@@ -1,7 +1,7 @@
 :root {
   --input-bar-height: 72px;
 
-  /* controlled palette */
+  /* palette */
   --primary: #2f6fed;
   --secondary: rgb(52, 192, 247);
   --accent: #7c5cff;
@@ -21,7 +21,7 @@ html, body {
   width: 100%;
 }
 
-/* Base background with layered gradients */
+/* Base background */
 body {
   margin: 0;
   overflow: hidden;
@@ -71,6 +71,11 @@ canvas {
 /* Input */
 #input {
   flex: 1;
+}
+#range {
+  width: 10%;
+}
+#input, #range {
   padding: 14px 16px;
   font-size: 18px;
 
@@ -152,7 +157,7 @@ canvas {
   border-top: 8px solid #ffffff;
 }
 
-/* optional border outline for tail */
+/* outline for tail */
 #speechBubble::before {
   content: "";
   position: absolute;
@@ -223,13 +228,13 @@ canvas {
   font-size: 18px;
   font-weight: 700;
 
-  color: #111;
+  color: rgb(0, 118, 209);
 }
 
 /* Meta */
 .provider-meta {
   font-size: 14px;
-  color: var(--muted);
+  color: rgb(201, 219, 226);
 
   margin-top: 8px;
 
@@ -238,7 +243,7 @@ canvas {
 }
 
 .provider-meta strong {
-  color: #111;
+  color: #eaeaea;
 }
 
 /* Address list */

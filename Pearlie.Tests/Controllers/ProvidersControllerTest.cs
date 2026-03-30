@@ -18,37 +18,46 @@ public class ProvidersControllerTest
     }
 
     [Fact]
-    public void SearchProviders_ReturnsOk_WithResults()
+    public async Task SearchProviders_ReturnsOk_WithResults()
     {
-        var providers = new List<Provider>
+        var addressResults = new List<AddressResultDTO>
         {
-            new Provider(1, "111", "INDIVIDUAL",
-                new Name("A", "B", ""),
-                new List<Address> { new Address("1 Main St", "Miami", "FL", "33101", "3055550000") },
-                new List<string> { "General Dentist" })
+            new AddressResultDTO
+            {
+                Id = 1,
+                Address_1 = "1 Main St",
+                City = "Miami",
+                State = "FL",
+                Zip = "33101",
+                Phone = "3055550000",
+                Distance = 0,
+                Provider = new ProviderDTO { Id = 1, Npi = "111", Type = "INDIVIDUAL", Name = new Name("A", "B", "") }
+            }
         };
 
         _mockService
             .Setup(s => s.GetProviders(It.IsAny<ProviderSearchRequest>()))
-            .Returns(providers);
+            .ReturnsAsync(addressResults);
 
-        var result = _controller.SearchProviders(new ProviderSearchRequest { State = "FL" });
+        var result = await _controller.SearchProviders(new ProviderSearchRequest { Address = "test", State = "FL" });
 
         var ok = Assert.IsType<OkObjectResult>(result);
-        Assert.Equal(providers, ok.Value);
+        var returnedResults = Assert.IsType<List<AddressResultDTO>>(ok.Value);
+        Assert.Single(returnedResults);
+        Assert.Equal("Miami", returnedResults[0].City);
     }
 
     [Fact]
-    public void SearchProviders_ReturnsOk_WithEmptyList()
+    public async Task SearchProviders_ReturnsOk_WithEmptyList()
     {
         _mockService
             .Setup(s => s.GetProviders(It.IsAny<ProviderSearchRequest>()))
-            .Returns(new List<Provider>());
+            .ReturnsAsync(new List<AddressResultDTO>());
 
-        var result = _controller.SearchProviders(new ProviderSearchRequest { State = "TX" });
+        var result = await _controller.SearchProviders(new ProviderSearchRequest { Address = "test", State = "TX" });
 
         var ok = Assert.IsType<OkObjectResult>(result);
-        var value = Assert.IsType<List<Provider>>(ok.Value);
+        var value = Assert.IsType<List<AddressResultDTO>>(ok.Value);
         Assert.Empty(value);
     }
 }
