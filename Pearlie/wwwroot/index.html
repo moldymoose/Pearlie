@@ -32,9 +32,11 @@
             <option value="10" selected>10</option>
             <option value="25">25</option>
             <option value="50">50</option>
-      </select>
+          </select>
+        </div>
+          <button id="closePanelBtn">X</button>
       </div>
-    </div>
+  </div>
 
     <div id="providerList"></div>
 
@@ -43,11 +45,15 @@
     <div id="pagination"></div>
   </div>
 
-  <!-- This bar will contain the user's input -->
-  <div id="inputBar">
-    <input id="input" placeholder="Example: FL"/>
-    <input id="range" type="number" min="1" value="25" placeholder="Range (miles)"/>
-    <button id="searchBtn">Search</button>
+  <div id="chatContainer">
+    <div id="chatBox">
+      <textarea 
+        id="input"
+        placeholder="Ask something like: 'Find dentists in Jacksonville'"
+        rows="1"
+      ></textarea>
+      <button id="sendBtn">Search</button>
+    </div>
   </div>
 
   <!-- Entry point for our js logic -->

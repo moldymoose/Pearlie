@@ -74,4 +74,8 @@ export class UIManager {
       this.pagination.appendChild(next);
     }
   }
+
+  hidePanel() {
+    this.panel.style.display = 'none';
+  }
 }
