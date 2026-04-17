@@ -16,19 +16,25 @@ export class Character {
 
     this.messageQueue = [];
     this.isSpeaking = false;
+
+    // Animation system
+    this.mixer = null;
+    this.actions = {};
+    this.activeAction = null;
+    this.clock = new THREE.Clock();
   }
 
   // helper function that turns text into a number of seconds to display a message
   getSpeechDuration(text) {
-      const words = text.trim().split(/\s+/).length;
-      const wpm = 180;
+    const words = text.trim().split(/\s+/).length;
+    const wpm = 180;
 
-      let duration = (words / wpm) * 60 * 1000;
+    let duration = (words / wpm) * 60 * 1000;
 
-      const punctuationPause =
-        (text.match(/[.,!?]/g) || []).length * 200;
+    const punctuationPause =
+      (text.match(/[.,!?]/g) || []).length * 200;
 
-      return Math.max(duration + punctuationPause, 1200);
+    return Math.max(duration + punctuationPause, 1200);
   }
 
   showSpeech(text) {
@@ -45,12 +51,18 @@ export class Character {
     const text = this.messageQueue.shift();
     const duration = this.getSpeechDuration(text);
 
+    if (this.actions["Talk"]) {
+      this.playAnimation("Talk", true);
+    }
+
     this.bubble.innerText = text;
     this.bubble.style.display = 'block';
 
     setTimeout(() => {
       this.bubble.style.display = 'none';
       this.isSpeaking = false;
+
+      this.playIdle();
       this.processQueue(); // move to next message
     }, duration);
   }
@@ -59,6 +71,97 @@ export class Character {
     this.model = gltf.scene;
     this.scene.add(this.model);
     this.model.position.set(0, 0, 0);
+
+    this.mixer = new THREE.AnimationMixer(this.model);
+
+    gltf.animations.forEach((clip) => {
+      const action = this.mixer.clipAction(clip);
+      this.actions[clip.name] = action;
+    });
+
+    // Idle switching on loop boundaries
+    this.mixer.addEventListener('loop', (e) => {
+      if (!this.isSpeaking && e.action === this.activeAction) {
+        this.trySwitchIdle();
+      }
+    });
+
+    this.playIdle();
+  }
+
+  playAnimation(name, loop = true) {
+    const next = this.actions[name];
+    if (!next) return;
+
+    if (this.activeAction === next) return;
+
+    next.reset();
+
+    next.setLoop(
+      loop ? THREE.LoopRepeat : THREE.LoopOnce,
+      loop ? Infinity : 1
+    );
+
+    next.clampWhenFinished = !loop;
+
+    next.fadeIn(0.3);
+    next.play();
+
+    if (this.activeAction) {
+      this.activeAction.fadeOut(0.3);
+    }
+
+    this.activeAction = next;
+
+    if (!loop) {
+      const currentAction = next;
+
+      const onFinish = (e) => {
+        if (e.action !== currentAction) return;
+
+        this.mixer.removeEventListener('finished', onFinish);
+
+        if (!this.isSpeaking) {
+          this.playIdle();
+        }
+      };
+
+      this.mixer.addEventListener('finished', onFinish);
+    }
+  }
+
+  playIdle() {
+    const idleAnimations = Object.keys(this.actions).filter(name =>
+      name.startsWith("Idle")
+    );
+
+    if (idleAnimations.length === 0) return;
+
+    const random =
+      idleAnimations[Math.floor(Math.random() * idleAnimations.length)];
+
+    this.playAnimation(random, true);
+  }
+
+  trySwitchIdle() {
+    const idleAnimations = Object.keys(this.actions).filter(name =>
+      name.startsWith("Idle")
+    );
+
+    if (idleAnimations.length <= 1) return;
+
+    // chance to switch per loop
+    const shouldSwitch = Math.random() < 0.3;
+    if (!shouldSwitch) return;
+
+    let nextName;
+
+    do {
+      nextName =
+        idleAnimations[Math.floor(Math.random() * idleAnimations.length)];
+    } while (this.actions[nextName] === this.activeAction);
+
+    this.playAnimation(nextName, true);
   }
 
   move(leftPercent = 0.5, topPercent = 0.5) {
@@ -68,12 +171,14 @@ export class Character {
     this.bubble.style.left = `${leftPercent * 100 + 8}%`;
 
     this.bubble.style.top = `${topPercent * 100 - 20}%`;
-
     this.bubble.style.transform = "translate(-50%, -100%)";
   }
 
   update() {
     if (!this.model) return;
+
+    const delta = Math.min(this.clock.getDelta(), 0.033);
+    if (this.mixer) this.mixer.update(delta);
 
     this.raycaster.setFromCamera(this.ndc, this.camera);
     this.raycaster.ray.intersectPlane(this.plane, this.target);
@@ -84,7 +189,34 @@ export class Character {
 
   welcome() {
     this.move(0.5, 0.5);
-    this.showSpeech("Hi I'm Pearlie");
-    this.showSpeech("Can I help you find a dentist today?");
+
+    const intro = this.actions["Intro"];
+
+    if (intro) {
+      this.playAnimation("Intro", false);
+
+      const currentAction = intro;
+
+      const onIntroDone = (e) => {
+        if (e.action !== currentAction) return;
+
+        this.mixer.removeEventListener('finished', onIntroDone);
+
+        this.playIdle();
+
+        this.showSpeech("Hi I'm Pearlie");
+        this.showSpeech("Can I help you find a dentist today?");
+      };
+
+      this.mixer.addEventListener('finished', onIntroDone);
+    } else {
+      this.playIdle();
+      this.showSpeech("Hi I'm Pearlie");
+      this.showSpeech("Can I help you find a dentist today?");
+    }
+  }
+
+  wave() {
+    this.playAnimation("Wave", false);
   }
 }

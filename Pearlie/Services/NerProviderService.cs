@@ -15,7 +15,7 @@ public class NerProviderService : INerProviderService
         _db = db;
     }
 
-    public List<Provider> Search(NerSearchRequest request)
+    public List<AddressResultDTO> Search(NerSearchRequest request)
     {
         var query = _db.Providers
             .Include(p => p.Name)
@@ -46,6 +46,41 @@ public class NerProviderService : INerProviderService
                     p.Name!.Last!.ToUpper().Contains(part));
         }
 
-        return query.ToList();
+        var providers = query.ToList();
+
+        // Map providers and their addresses to DTOs to avoid circular reference issues
+        var results = new List<AddressResultDTO>();
+        foreach (var provider in providers)
+        {
+            if (provider.Addresses != null)
+            {
+                foreach (var address in provider.Addresses)
+                {
+                    results.Add(new AddressResultDTO
+                    {
+                        Id = address.Id,
+                        Address_1 = address.Address_1,
+                        Address_2 = address.Address_2,
+                        City = address.City,
+                        State = address.State,
+                        Zip = address.Zip,
+                        Phone = address.Phone,
+                        Latitude = address.Latitude,
+                        Longitude = address.Longitude,
+                        Distance = 0,
+                        Provider = new ProviderDTO
+                        {
+                            Id = provider.Id,
+                            Npi = provider.Npi,
+                            Type = provider.Type,
+                            Name = provider.Name,
+                            Specialty = provider.Specialty
+                        }
+                    });
+                }
+            }
+        }
+
+        return results;
     }
 }

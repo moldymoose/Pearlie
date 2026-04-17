@@ -21,7 +21,7 @@ class WebApp {
 
     // Our list of providers
     this.groupedProviders = {};
-    
+
     this.currentPage = 1;   // Initialize provider list page to 1
     this.pageSize = 10;     // Initialize page size to 10
 
@@ -45,64 +45,58 @@ class WebApp {
   }
 
   // Binds events for search button, resizing window, and changing providers page
-  bindEvents() {
-    document.getElementById('searchBtn')
-      .addEventListener('click', () => {
-        this.handleSearch();
-      });
+bindEvents() {
+  const sendBtn = document.getElementById('sendBtn');
+  const input = document.getElementById('input');
+  const closeBtn = document.getElementById('closePanelBtn');
 
-    document.getElementById('naturalSearchBtn')
-      .addEventListener('click', () => {
-        this.handleNaturalSearch();
-      });
+  sendBtn.addEventListener('click', () => this.handleSearch());
 
-    window.addEventListener('resize', () => this.scene.resize());
+  // allows user to send message via enter (but not with shift)
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      this.handleSearch();
+    }
+  });
 
-    window.addEventListener('pageChange', (e) => {
-      this.currentPage = e.detail;
+  closeBtn.addEventListener('click', () => {
+    this.ui.hidePanel();
+    this.character.move(0.5, 0.5); // return to center
+  });
+
+  window.addEventListener('resize', () => this.scene.resize());
+
+  window.addEventListener('pageChange', (e) => {
+    this.currentPage = e.detail;
+    this.renderProviders();
+  });
+
+  document.getElementById('pageSize')
+    .addEventListener('change', (e) => {
+      this.pageSize = parseInt(e.target.value, 10);
+      this.currentPage = 1;
       this.renderProviders();
-    });
-
-    document.getElementById('pageSize')
-      .addEventListener('change', (e) => {
-        this.pageSize = parseInt(e.target.value, 10);
-        this.currentPage = 1;
-        this.renderProviders();
       })
-  }
+}
 
   // Gets contents of user input and does API call to get providers based on user input
   async handleSearch() {
-    const address = document.getElementById('input').value;
-    const range = parseFloat(document.getElementById('range').value || '25');
+    const query = document.getElementById('input').value.trim();
+    if (!query) return;
 
-    this.character.showSpeech(`Searching in ${address}`);
+    this.character.showSpeech(`Searching for "${query}"`);
     this.ui.showPanel();
     this.character.move(0.1, 0.6);
 
-    const data = await API.fetchProviders(address, range);
+    const data = await API.fetchProviders(query);
 
     this.groupedProviders = this.groupProviders(data);
     this.currentPage = 1;
 
     this.renderProviders();
-  }
 
-  // Sends raw natural language input to the NER-backed search endpoint
-  async handleNaturalSearch() {
-    const query = document.getElementById('input').value;
-
-    this.character.showSpeech(`Let me find that for you...`);
-    this.ui.showPanel();
-
-    this.character.move(0.1, 0.6);
-
-    const data = await API.fetchProvidersNatural(query);
-
-    this.groupedProviders = this.groupProviders(data);
-    this.currentPage = 1;
-
-    this.renderProviders();
+    document.getElementById('input').value = '';
   }
 
   // Takes the raw provider data and groups the relevant data

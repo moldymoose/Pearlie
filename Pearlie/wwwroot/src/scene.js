@@ -23,9 +23,24 @@ export class SceneManager {
 
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1));
 
-    const dir = new THREE.DirectionalLight(0xffffff, 1);
-    dir.position.set(3, 5, 2);
-    this.scene.add(dir);
+    // Ambient / base light
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 0.6);
+    this.scene.add(hemi);
+
+    // Key light (main)
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.2);
+    keyLight.position.set(5, 8, 5);
+    this.scene.add(keyLight);
+
+    // Fill light (softens shadows)
+    const fillLight = new THREE.DirectionalLight(0xffffff, 0.5);
+    fillLight.position.set(-5, 3, 5);
+    this.scene.add(fillLight);
+
+    // Rim light (edge highlight from behind)
+    const rimLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    rimLight.position.set(0, 5, -6);
+    this.scene.add(rimLight);
   }
 
   resize() {

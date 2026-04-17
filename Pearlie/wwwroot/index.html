@@ -27,28 +27,31 @@
       <h1>Provider List</h1>
       <div class="panel-controls">
         <label for="pageSize">Results per page:</label>
-          <select id="pageSize">
-            <option value="5">5</option>
-            <option value="10" selected>10</option>
-            <option value="25">25</option>
-            <option value="50">50</option>
-      </select>
+        <select id="pageSize">
+          <option value="5">5</option>
+          <option value="10" selected>10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+        </select>
       </div>
+      <button id="closePanelBtn">X</button>
     </div>
 
     <div id="providerList"></div>
-
 
     <ul id="providersList"></ul>
     <div id="pagination"></div>
   </div>
 
-  <!-- This bar will contain the user's input -->
-  <div id="inputBar">
-    <input id="input" placeholder="Example: FL"/>
-    <input id="range" type="number" min="1" value="25" placeholder="Range (miles)"/>
-    <button id="searchBtn">Search</button>
-    <button id="naturalSearchBtn">Ask Pearlie</button>
+  <div id="chatContainer">
+    <div id="chatBox">
+      <textarea 
+        id="input"
+        placeholder="Ask something like: 'Find dentists in Jacksonville'"
+        rows="1"
+      ></textarea>
+      <button id="sendBtn">Search</button>
+    </div>
   </div>
 
   <!-- Entry point for our js logic -->
