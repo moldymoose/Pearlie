@@ -3,8 +3,8 @@ namespace Pearlie.DTOs;
 public class ProviderSearchRequest
 {
     // Location components
-    public string? StreetNumber { get; set; }
-    public string? StreetName { get; set; }
+    public string? Street_Number { get; set; }
+    public string? Street_Name { get; set; }
     public string? City { get; set; }
     public string? State { get; set; }
     public string? Zip { get; set; }
@@ -19,11 +19,11 @@ public class ProviderSearchRequest
         {
             var parts = new List<string>();
 
-            if (!string.IsNullOrWhiteSpace(StreetNumber))
-                parts.Add(StreetNumber);
+            if (!string.IsNullOrWhiteSpace(Street_Number))
+                parts.Add(Street_Number);
 
-            if (!string.IsNullOrWhiteSpace(StreetName))
-                parts.Add(StreetName);
+            if (!string.IsNullOrWhiteSpace(Street_Name))
+                parts.Add(Street_Name);
 
             var cityState = string.Join(", ",
                 new[] { City, State }

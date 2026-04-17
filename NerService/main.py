@@ -11,7 +11,6 @@ LABELS = [
     "street_name",
     "city",
     "state",
-    "zip_code",
     "provider_type",
     "range"
 ]
@@ -28,7 +27,6 @@ class ExtractResponse(BaseModel):
     street_name: str | None = None
     city: str | None = None
     state: str | None = None
-    zip_code: str | None = None
     provider_type: str | None = None
     range: float | None = None
 
@@ -36,10 +34,6 @@ class ExtractResponse(BaseModel):
 def parse_range(text: str) -> float | None:
     match = re.search(r"\d+(\.\d+)?", text)
     return float(match.group()) if match else None
-
-
-def is_zip(text: str) -> bool:
-    return bool(re.fullmatch(r"\d{5}", text))
 
 
 @app.post("/extract", response_model=ExtractResponse)
@@ -69,12 +63,6 @@ def extract(req: ExtractRequest):
     # range
     if "range" in best:
         result["range"] = parse_range(best["range"]["text"])
-
-    # zip code (renamed label)
-    if "zip_code" in best:
-        zip_val = best["zip_code"]["text"]
-        if is_zip(zip_val):
-            result["zip_code"] = zip_val
 
     # city/state
     if "city" in best:
