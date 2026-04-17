@@ -15,8 +15,6 @@ builder.Services.AddSwaggerGen();
 
 // Register provider service
 builder.Services.AddScoped<IProviderService, ProviderService>();
-// Register NER provider service
-builder.Services.AddScoped<INerProviderService, NerProviderService>();
 // Register HttpClient for local NER microservice
 builder.Services.AddHttpClient("NerService", c =>
 {

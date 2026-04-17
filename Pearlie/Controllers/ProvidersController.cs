@@ -11,12 +11,12 @@ namespace Pearlie.Controllers;
 public class ProvidersController : ControllerBase
 {
     private readonly IHttpClientFactory _httpClientFactory;
-    private readonly INerProviderService _nerProviderService;
+    private readonly IProviderService _providerService;
 
-    public ProvidersController(IHttpClientFactory httpClientFactory, INerProviderService nerProviderService)
+    public ProvidersController(IHttpClientFactory httpClientFactory, IProviderService providerService)
     {
         _httpClientFactory = httpClientFactory;
-        _nerProviderService = nerProviderService;
+        _providerService = providerService;
     }
 
     [HttpPost("search")]
@@ -32,7 +32,7 @@ public class ProvidersController : ControllerBase
             return StatusCode(502, "NER service unavailable");
 
         var json = await nerResponse.Content.ReadAsStringAsync();
-        var extracted = JsonSerializer.Deserialize<NerSearchRequest>(json, new JsonSerializerOptions
+        var extracted = JsonSerializer.Deserialize<ProviderSearchRequest>(json, new JsonSerializerOptions
         {
             PropertyNameCaseInsensitive = true
         });
@@ -40,7 +40,7 @@ public class ProvidersController : ControllerBase
         if (extracted == null)
             return BadRequest("Could not parse NER response");
 
-        var results = _nerProviderService.Search(extracted);
+        var results = await _providerService.GetProviders(extracted);
         return Ok(results);
     }
 }

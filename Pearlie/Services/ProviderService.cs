@@ -19,7 +19,7 @@ namespace Pearlie.Services
         public async Task<List<AddressResultDTO>> GetProviders(ProviderSearchRequest request)
         {
             // gets geolocation for request address
-            var geoResult = await _geocodingService.GeocodeAsync(request.Address);
+            var geoResult = await _geocodingService.GeocodeAsync(request.FullAddress);
             // if no geolocation exists return empty list
             if (!geoResult.HasValue)
                 return new List<AddressResultDTO>();
