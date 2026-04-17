@@ -24,3 +24,19 @@ packages/
 wwwroot/lib/
 *.db
 *.sqlite
+
+# Python
+NerService/venv/
+NerService/.venv/
+__pycache__/
+*.pyc
+*.pyo
+.Python
+
+# GLiNER / HuggingFace cached models
+*.safetensors
+*.bin
+*.pt
+*.onnx
+.cache/
+NerService/.cache/

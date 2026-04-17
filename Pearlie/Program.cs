@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.StaticFiles;
 using Pearlie.Interfaces;
 using Pearlie.Services;
 using Pearlie.Data;
+using Pearlie.Controllers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +15,13 @@ builder.Services.AddSwaggerGen();
 
 // Register provider service
 builder.Services.AddScoped<IProviderService, ProviderService>();
+// Register NER provider service
+builder.Services.AddScoped<INerProviderService, NerProviderService>();
+// Register HttpClient for local NER microservice
+builder.Services.AddHttpClient("NerService", c =>
+{
+    c.BaseAddress = new Uri("http://localhost:8000");
+});
 builder.Services.AddControllers();
 
 // Register the database
