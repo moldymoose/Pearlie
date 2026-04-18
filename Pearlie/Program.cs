@@ -18,7 +18,7 @@ builder.Services.AddScoped<IProviderService, ProviderService>();
 // Register HttpClient for local NER microservice
 builder.Services.AddHttpClient("NerService", c =>
 {
-    c.BaseAddress = new Uri("http://localhost:8000");
+    c.BaseAddress = new Uri("http://localhost:9167");
 });
 builder.Services.AddControllers();
 
