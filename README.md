@@ -104,12 +104,12 @@ Both services need to be running at the same time. Open two terminals.
 ```bash
 cd NerService
 source .venv/bin/activate
-uvicorn main:app --host 0.0.0.0 --port 8000
+uvicorn main:app --host 0.0.0.0 --port 9167 
 ```
 
 You should see:
 ```
-INFO:     Uvicorn running on http://0.0.0.0:8000
+INFO:     Uvicorn running on http://0.0.0.0:9167
 ```
 
 > The first search request will be slow as GLiNER loads the model into memory. Subsequent requests will be fast.
