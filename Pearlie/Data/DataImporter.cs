@@ -20,13 +20,29 @@ public class DataImporter
         _db.Database.EnsureDeleted();
         _db.Database.EnsureCreated();
 
-        var json = await _http.GetStringAsync(
-            "https://fl-d4h.dentaltotalhealth.com/healthcare-data/FL/providers_1.json"
+        // Load index file to get provider urls
+        var indexJson = await _http.GetStringAsync(
+            "https://fl-d4h.dentaltotalhealth.com/healthcare-data/FL/cms-data-index.json"
         );
 
-        var providers = JsonSerializer.Deserialize<List<Provider>>(json);
+        var index = JsonSerializer.Deserialize<CmsDataIndex>(indexJson);
 
-        if (providers == null) return;          // return if there are no providers in the deserialized list
+        if (index?.provider_urls == null) return;
+
+        var providers = new List<Provider>();
+
+        // Pull all provider data from provider_urls
+        foreach (var url in index.provider_urls)
+        {
+            var json = await _http.GetStringAsync(url);
+
+            var batch = JsonSerializer.Deserialize<List<Provider>>(json);
+
+            if (batch == null) return;
+
+            providers.AddRange(batch);
+        }
+
         var floridaProviders = providers        // select providers that have addresses and any of the addresses are in florida
             .Where(p => p.Addresses != null &&
                         p.Addresses.Any(a =>
