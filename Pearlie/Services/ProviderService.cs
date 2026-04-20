@@ -25,13 +25,15 @@ namespace Pearlie.Services
                 .AsQueryable();
 
             // Provider type filter
-            if (!string.IsNullOrWhiteSpace(request.ProviderType))
+            if (request.ProviderTypeTerms.Any())
             {
-                var search = request.ProviderType.ToLower();
+                var terms = request.ProviderTypeTerms;
 
                 query = query.Where(a =>
                     a.Provider.Specialty != null &&
-                    a.Provider.Specialty.Any(s => s.ToLower() == search)
+                    a.Provider.Specialty.Any(s =>
+                        terms.Any(t => s.ToLower().Contains(t))
+                    )
                 );
             }
 
@@ -77,12 +79,13 @@ namespace Pearlie.Services
                 );
             }
 
-            if (!string.IsNullOrWhiteSpace(request.State))
+            if (!string.IsNullOrWhiteSpace(request.NormalizedState))
             {
+                var state = request.NormalizedState;
+
                 query = query.Where(a =>
                     a.State != null &&
-                    request.State != null &&
-                    a.State.ToLower() == request.State.ToLower()
+                    a.State.ToUpper() == state
                 );
             }
 
