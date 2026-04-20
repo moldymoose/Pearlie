@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Pearlie.Data;
 using Pearlie.DTOs;
 using Pearlie.Interfaces;
+using Pearlie.Models;
 
 namespace Pearlie.Services
 {
@@ -18,69 +19,109 @@ namespace Pearlie.Services
 
         public async Task<List<AddressResultDTO>> GetProviders(ProviderSearchRequest request)
         {
-            // gets geolocation for request address
-            var geoResult = await _geocodingService.GeocodeAsync(request.FullAddress);
-            // if no geolocation exists return empty list
-            if (!geoResult.HasValue)
-                return new List<AddressResultDTO>();
-
-            // store latitude and longitude from result
-            var (searchLat, searchLong) = geoResult.Value;
-
-            // build list of addresses from databse
-            var addresses = await _db.Addresses
+            var query = _db.Addresses
                 .Include(a => a.Provider)
                     .ThenInclude(p => p.Name)
-                .ToListAsync();
+                .AsQueryable();
 
-            // build new list of addresses that have geolocation data and incudles distance from target location
-            // includes only addresses within distance
-            var results = addresses
-                .Where(a => a.Latitude.HasValue && a.Longitude.HasValue)
-                .Select(a =>
-                {
-                    var distance = HaversineMiles(
-                        searchLat,
-                        searchLong,
-                        a.Latitude.Value,
-                        a.Longitude.Value
-                    );
+            // Provider type filter
+            if (!string.IsNullOrWhiteSpace(request.ProviderType))
+            {
+                var search = request.ProviderType.ToLower();
 
-                    return new { a, distance };
-                })
-                .Where(x => x.distance <= request.Range)
-                // new list is of ADdressResult DTOs rather than straight addresses
-                .Select(x => new AddressResultDTO
-                {
-                    Id = x.a.Id,
-                    Address_1 = x.a.Address_1,
-                    Address_2 = x.a.Address_2,
-                    City = x.a.City,
-                    State = x.a.State,
-                    Zip = x.a.Zip,
-                    Phone = x.a.Phone,
-                    Latitude = x.a.Latitude,
-                    Longitude = x.a.Longitude,
+                query = query.Where(a =>
+                    a.Provider.Specialty != null &&
+                    a.Provider.Specialty.Any(s => s.ToLower() == search)
+                );
+            }
 
-                    Distance = x.distance,
+            // Radius-based search
+            if (request.Range.HasValue)
+            {
+                var geoResult = await _geocodingService.GeocodeAsync(request.FullAddress);
 
-                    // includes provider data
-                    Provider = new ProviderDTO
+                if (!geoResult.HasValue)
+                    return new List<AddressResultDTO>();
+
+                var (searchLat, searchLong) = geoResult.Value;
+
+                var addresses = await query
+                    .Where(a => a.Latitude.HasValue && a.Longitude.HasValue)
+                    .ToListAsync();
+
+                return addresses
+                    .Select(a =>
                     {
-                        Id = x.a.Provider.Id,
-                        Npi = x.a.Provider.Npi,
-                        Type = x.a.Provider.Type,
-                        Name = x.a.Provider.Name,
-                        Specialty = x.a.Provider.Specialty
-                    }
-                })
-                // orders by distance
-                .OrderBy(x => x.Distance)
-                .ToList();
+                        var distance = HaversineMiles(
+                            searchLat,
+                            searchLong,
+                            a.Latitude!.Value,
+                            a.Longitude!.Value
+                        );
 
-            return results;
+                        return new { a, distance };
+                    })
+                    .Where(x => x.distance <= request.Range.Value)
+                    .OrderBy(x => x.distance)
+                    .Select(x => MapToDTO(x.a, x.distance))
+                    .ToList();
+            }
+
+            // City/State search
+            if (!string.IsNullOrWhiteSpace(request.City))
+            {
+                query = query.Where(a =>
+                    a.City != null &&
+                    request.City != null &&
+                    a.City.ToLower() == request.City.ToLower()
+                );
+            }
+
+            if (!string.IsNullOrWhiteSpace(request.State))
+            {
+                query = query.Where(a =>
+                    a.State != null &&
+                    request.State != null &&
+                    a.State.ToLower() == request.State.ToLower()
+                );
+            }
+
+            var list = await query.ToListAsync();
+
+            return list
+                .Select(a => MapToDTO(a, null))
+                .ToList();
         }
 
+        // Mapping helper
+        private static AddressResultDTO MapToDTO(Address a, double? distance)
+        {
+            return new AddressResultDTO
+            {
+                Id = a.Id,
+                Address_1 = a.Address_1,
+                Address_2 = a.Address_2,
+                City = a.City,
+                State = a.State,
+                Zip = a.Zip,
+                Phone = a.Phone,
+                Latitude = a.Latitude,
+                Longitude = a.Longitude,
+                Distance = distance,
+
+                Provider = new ProviderDTO
+                {
+                    Id = a.Provider.Id,
+                    Npi = a.Provider.Npi,
+                    Type = a.Provider.Type,
+
+                    // If Name is an entity, you may need to adjust this:
+                    Name = a.Provider.Name, 
+
+                    Specialty = a.Provider.Specialty
+                }
+            };
+        }
         // Helper function for degreys to radians adn haversine distance calculation
         private static double DegToRad(double deg) => deg * Math.PI / 180;
         private static double HaversineMiles(double lat1, double lon1, double lat2, double lon2)

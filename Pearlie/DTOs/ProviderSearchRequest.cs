@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Pearlie.DTOs;
 
 public class ProviderSearchRequest
@@ -11,6 +13,7 @@ public class ProviderSearchRequest
 
     // Search filters
     public double? Range { get; set; }
+    [JsonPropertyName("provider_type")]
     public string? ProviderType { get; set; }
 
     public string FullAddress

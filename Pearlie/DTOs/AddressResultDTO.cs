@@ -12,7 +12,7 @@ public class AddressResultDTO
     public string? Phone { get; set; }
     public double? Latitude { get; set; }
     public double? Longitude { get; set; }
-    public double Distance { get; set; }
+    public double? Distance { get; set; }
 
     public ProviderDTO Provider { get; set; } = null!;
 }
