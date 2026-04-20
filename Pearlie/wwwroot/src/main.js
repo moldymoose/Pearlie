@@ -85,7 +85,7 @@ bindEvents() {
     const query = document.getElementById('input').value.trim();
     if (!query) return;
 
-    this.character.showSpeech(`Searching for "${query}"`);
+    this.character.showSpeech(`Lets see if I can help you with that today...`);
     this.ui.showPanel();
     this.character.move(0.1, 0.6);
 
